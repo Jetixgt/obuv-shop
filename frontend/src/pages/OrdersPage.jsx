@@ -6,7 +6,6 @@ import Layout from '../components/Layout'
 import OrderForm from '../components/OrderForm'
 import { Confirm } from '../components/Dialog'
 
-
 export default function OrdersPage() {
   const { isAdmin } = useAuth()
   const [orders, setOrders] = useState(null)
@@ -41,30 +40,32 @@ export default function OrdersPage() {
       actions={isAdmin && lookups && <button type="button" onClick={() => setEditing('new')}>Добавить заказ</button>}
     >
       {error && <p className="error" role="alert">{error}</p>}
-      {orders?.length === 0 && <p className="empty">Заказов пока нет.</p>}
+      {orders?.length === 0 && <p>Заказов пока нет.</p>}
       {orders?.length > 0 && (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>№</th><th>Клиент и пункт выдачи</th><th>Состав</th><th>Заказ / доставка</th>
-                <th>Код</th><th>Сумма</th><th>Статус</th>{isAdmin && <th aria-label="Действия" />}
+                <th>№</th><th>Клиент</th><th>Пункт выдачи</th><th>Состав</th><th>Дата заказа</th><th>Дата доставки</th>
+                <th>Код</th><th>Сумма</th><th>Статус</th>{isAdmin && <th>Действия</th>}
               </tr>
             </thead>
             <tbody>
               {orders.map((o) => (
                 <tr key={o.order_number}>
-                  <td><b>{o.order_number}</b></td>
-                  <td>{o.client}<small>{o.address}</small></td>
+                  <td>{o.order_number}</td>
+                  <td>{o.client}</td>
+                  <td>{o.address}</td>
                   <td>{o.items.map((i) => <div key={i.product_id}>{i.name} {i.article}{'\u00a0×\u00a0'}{i.amount}</div>)}</td>
-                  <td className="nowrap">{showDate(o.order_date)}<small>{showDate(o.delivery_date)}</small></td>
+                  <td>{showDate(o.order_date)}</td>
+                  <td>{showDate(o.delivery_date)}</td>
                   <td>{o.code}</td>
                   <td className="nowrap">{money(o.total)}</td>
-                  <td><span className={`status s${o.status_id}`}>{o.status}</span></td>
+                  <td>{o.status}</td>
                   {isAdmin && (
-                    <td className="row-actions">
-                      <button type="button" className="ghost" disabled={!lookups} onClick={() => setEditing(o)}>Изменить</button>
-                      <button type="button" className="ghost" onClick={() => { setRemoveError(''); setRemoving(o) }}>Удалить</button>
+                    <td className="nowrap">
+                      <button type="button" disabled={!lookups} onClick={() => setEditing(o)}>Изменить</button>
+                      <button type="button" onClick={() => { setRemoveError(''); setRemoving(o) }}>Удалить</button>
                     </td>
                   )}
                 </tr>

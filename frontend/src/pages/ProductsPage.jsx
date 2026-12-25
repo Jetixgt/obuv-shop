@@ -77,33 +77,41 @@ export default function ProductsPage() {
       )}
 
       {error && <p className="error" role="alert">{error}</p>}
-      {products?.length === 0 && <p className="empty">По этим условиям товаров нет. Измените поиск или фильтры.</p>}
+      {products?.length === 0 && <p>По этим условиям товаров нет. Измените поиск или фильтры.</p>}
 
-      <ul className="products">
-        {products?.map((p) => (
-          <li key={p.id} className={p.amount === 0 ? 'sold-out' : ''}>
-            <div className="photo">
-              {p.image ? <img src={`/api/images/${p.image}`} alt={p.name} /> : <span>Нет фото</span>}
-            </div>
-            <div className="info">
-              <h2>{p.name} {p.producer}</h2>
-              <p>{p.description}</p>
-              <p className="meta">Артикул {p.article} · {p.category} · Поставщик: {p.supplier}</p>
-            </div>
-            <div className="price">
-              <b>{money(p.final_price)}</b>
-              {p.discount > 0 && <span><s>{money(p.price)}</s> скидка {p.discount} %</span>}
-              <span>{p.amount > 0 ? `На складе: ${p.amount} ${p.unit}` : 'Нет в наличии'}</span>
-            </div>
-            {isAdmin && (
-              <div className="row-actions">
-                <button type="button" className="ghost" onClick={() => setEditing(p)}>Изменить</button>
-                <button type="button" className="ghost" onClick={() => { setRemoveError(''); setRemoving(p) }}>Удалить</button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+      {products?.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Артикул</th><th>Товар</th><th>Описание</th><th>Категория</th><th>Поставщик</th>
+                <th>Цена</th><th>Скидка</th><th>На складе</th><th>Фото</th>{isAdmin && <th>Действия</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.article}</td>
+                  <td>{p.name} {p.producer}</td>
+                  <td>{p.description}</td>
+                  <td>{p.category}</td>
+                  <td>{p.supplier}</td>
+                  <td className="nowrap">{money(p.final_price)}{p.discount > 0 && <><br /><s>{money(p.price)}</s></>}</td>
+                  <td>{p.discount > 0 ? `${p.discount} %` : 'нет'}</td>
+                  <td>{p.amount > 0 ? `${p.amount} ${p.unit}` : 'нет'}</td>
+                  <td>{p.image ? <img src={`/api/images/${p.image}`} alt={p.name} /> : 'нет'}</td>
+                  {isAdmin && (
+                    <td className="nowrap">
+                      <button type="button" onClick={() => setEditing(p)}>Изменить</button>
+                      <button type="button" onClick={() => { setRemoveError(''); setRemoving(p) }}>Удалить</button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {editing && (
         <ProductForm product={editing === 'new' ? null : editing} lookups={lookups} onSaved={saved} onClose={() => setEditing(null)} />

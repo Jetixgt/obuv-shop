@@ -68,8 +68,8 @@ export default function ProductForm({ product, lookups, onSaved, onClose }) {
         <label>Фото (JPG или PNG до 3 МБ)<input type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files[0] ?? null)} /></label>
         <label className="wide">Описание<textarea rows={3} maxLength={500} value={form.description} onChange={set('description')} /></label>
         {error && <p className="error wide" role="alert">{error}</p>}
-        <div className="dialog-actions wide">
-          <button type="button" className="ghost" onClick={onClose}>Отмена</button>
+        <div className="buttons wide">
+          <button type="button" onClick={onClose}>Отмена</button>
           <button disabled={busy}>Сохранить</button>
         </div>
       </form>

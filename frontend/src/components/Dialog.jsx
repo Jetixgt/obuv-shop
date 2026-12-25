@@ -11,10 +11,7 @@ export default function Dialog({ title, onClose, children }) {
 
   return (
     <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onClose() }}>
-      <div className="dialog-head">
-        <h2>{title}</h2>
-        <button type="button" className="ghost" onClick={onClose} aria-label="Закрыть">✕</button>
-      </div>
+      <h2>{title}</h2>
       {children}
     </dialog>
   )
@@ -25,9 +22,9 @@ export function Confirm({ title, text, error, onConfirm, onClose }) {
     <Dialog title={title} onClose={onClose}>
       <p>{text}</p>
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="dialog-actions">
-        <button type="button" className="ghost" onClick={onClose}>Отмена</button>
-        <button type="button" className="danger" onClick={onConfirm}>Удалить</button>
+      <div className="buttons">
+        <button type="button" onClick={onClose}>Отмена</button>
+        <button type="button" onClick={onConfirm}>Удалить</button>
       </div>
     </Dialog>
   )

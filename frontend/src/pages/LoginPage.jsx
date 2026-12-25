@@ -30,16 +30,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login">
-      <form onSubmit={submit}>
-        <span className="brand">Обувь</span>
-        <h1>Вход в систему</h1>
-        <label>Логин<input required autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} /></label>
-        <label>Пароль<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button disabled={busy}>Войти</button>
-        <button type="button" className="ghost" onClick={enterAsGuest}>Смотреть товары как гость</button>
-      </form>
-    </div>
+    <form className="login" onSubmit={submit}>
+      <h1>Вход в систему</h1>
+      <label>Логин<input required autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} /></label>
+      <label>Пароль<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button disabled={busy}>Войти</button>
+      <button type="button" onClick={enterAsGuest}>Смотреть товары как гость</button>
+    </form>
   )
 }

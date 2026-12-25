@@ -73,14 +73,14 @@ export default function OrderForm({ order, lookups, onSaved, onClose }) {
                 {lookups.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               <input required aria-label="Количество" type="number" min={1} max={1000} value={item.amount} onChange={(e) => setItem(index, 'amount', e.target.value)} />
-              <button type="button" className="ghost" disabled={items.length === 1} onClick={() => setItems(items.filter((_, i) => i !== index))}>Убрать</button>
+              <button type="button" disabled={items.length === 1} onClick={() => setItems(items.filter((_, i) => i !== index))}>Убрать</button>
             </div>
           ))}
-          <button type="button" className="ghost" onClick={() => setItems([...items, { product_id: '', amount: 1 }])}>Добавить строку</button>
+          <button type="button" onClick={() => setItems([...items, { product_id: '', amount: 1 }])}>Добавить строку</button>
         </fieldset>
         {error && <p className="error wide" role="alert">{error}</p>}
-        <div className="dialog-actions wide">
-          <button type="button" className="ghost" onClick={onClose}>Отмена</button>
+        <div className="buttons wide">
+          <button type="button" onClick={onClose}>Отмена</button>
           <button disabled={busy}>Сохранить</button>
         </div>
       </form>

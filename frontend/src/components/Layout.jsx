@@ -12,21 +12,14 @@ export default function Layout({ title, actions, children }) {
 
   return (
     <>
-      <header className="topbar">
-        <span className="brand">Обувь</span>
+      <header>
+        <b>Магазин «Обувь»</b>
         <nav>
           <NavLink to="/products">Товары</NavLink>
           {isStaff && <NavLink to="/orders">Заказы</NavLink>}
         </nav>
-        <div className="who">
-          <span>
-            <b>{session?.full_name ?? 'Гость'}</b>
-            <small>{session?.role ?? 'Просмотр без входа'}</small>
-          </span>
-          <button type="button" className="ghost" onClick={leave}>
-            {session ? 'Выйти' : 'Войти'}
-          </button>
-        </div>
+        <span>{session ? `${session.full_name} (${session.role})` : 'Гость'}</span>
+        <button type="button" onClick={leave}>{session ? 'Выйти' : 'Войти'}</button>
       </header>
       <main>
         <div className="page-head">
