@@ -1,0 +1,2 @@
+# пакетному файлу Windows нужны окончания строк CRLF
+*.bat text eol=crlf

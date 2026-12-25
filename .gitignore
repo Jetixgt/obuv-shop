@@ -1,0 +1,10 @@
+# секреты и исходные данные с открытыми паролями в репозиторий не попадают
+.env
+database/data/*.xlsx
+
+.venv/
+__pycache__/
+node_modules/
+dist/
+backend/uploads/*
+!backend/uploads/.gitkeep
