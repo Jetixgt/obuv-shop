@@ -3,6 +3,7 @@
   --extra: #7fff00;    /* дополнительный фон */
   --accent: #00fa9a;   /* кнопки */
   --sale: #2e8b57;     /* скидка больше 15 % */
+  --absent: #add8e6;   /* нет на складе */
 }
 
 * { box-sizing: border-box; }
@@ -30,6 +31,7 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
 th { background: var(--extra); }
 tr.sale { background: var(--sale); }
+tr.absent { background: var(--absent); }
 td img { display: block; width: 60px; }
 td button { padding: 2px 8px; margin: 0 4px 0 0; }
 .nowrap { white-space: nowrap; }

@@ -6,7 +6,8 @@ import Layout from '../components/Layout'
 import ProductForm from '../components/ProductForm'
 import { Confirm } from '../components/Dialog'
 
-const SALE_FROM = 15   // товары со скидкой больше 15 % выделяются цветом
+// Выделение строки: сначала проверяется остаток, затем скидка больше 15 %
+const rowClass = (p) => (p.amount === 0 ? 'absent' : p.discount > 15 ? 'sale' : '')
 const NO_FILTERS = { search: '', category_id: '', supplier_id: '', sort: '' }
 
 export default function ProductsPage() {
@@ -91,7 +92,7 @@ export default function ProductsPage() {
             </thead>
             <tbody>
               {products.map((p) => (
-                <tr key={p.id} className={p.discount > SALE_FROM ? 'sale' : ''}>
+                <tr key={p.id} className={rowClass(p)}>
                   <td>{p.article}</td>
                   <td>{p.name} {p.producer}</td>
                   <td>{p.description}</td>
