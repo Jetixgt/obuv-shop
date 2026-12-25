@@ -13,6 +13,7 @@ export default function Layout({ title, actions, children }) {
   return (
     <>
       <header>
+        <img className="logo" src="/logo.svg" alt="" />
         <b>Магазин «Обувь»</b>
         <nav>
           <NavLink to="/products">Товары</NavLink>

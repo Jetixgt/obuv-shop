@@ -6,6 +6,7 @@ import Layout from '../components/Layout'
 import ProductForm from '../components/ProductForm'
 import { Confirm } from '../components/Dialog'
 
+const SALE_FROM = 15   // товары со скидкой больше 15 % выделяются цветом
 const NO_FILTERS = { search: '', category_id: '', supplier_id: '', sort: '' }
 
 export default function ProductsPage() {
@@ -90,7 +91,7 @@ export default function ProductsPage() {
             </thead>
             <tbody>
               {products.map((p) => (
-                <tr key={p.id}>
+                <tr key={p.id} className={p.discount > SALE_FROM ? 'sale' : ''}>
                   <td>{p.article}</td>
                   <td>{p.name} {p.producer}</td>
                   <td>{p.description}</td>
@@ -99,7 +100,7 @@ export default function ProductsPage() {
                   <td className="nowrap">{money(p.final_price)}{p.discount > 0 && <><br /><s>{money(p.price)}</s></>}</td>
                   <td>{p.discount > 0 ? `${p.discount} %` : 'нет'}</td>
                   <td>{p.amount > 0 ? `${p.amount} ${p.unit}` : 'нет'}</td>
-                  <td>{p.image ? <img src={`/api/images/${p.image}`} alt={p.name} /> : 'нет'}</td>
+                  <td><img src={p.image ? `/api/images/${p.image}` : '/no-photo.svg'} alt={p.image ? p.name : 'Нет фото'} /></td>
                   {isAdmin && (
                     <td className="nowrap">
                       <button type="button" onClick={() => setEditing(p)}>Изменить</button>

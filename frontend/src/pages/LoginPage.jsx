@@ -31,6 +31,7 @@ export default function LoginPage() {
 
   return (
     <form className="login" onSubmit={submit}>
+      <img className="logo" src="/logo.svg" alt="Магазин «Обувь»" />
       <h1>Вход в систему</h1>
       <label>Логин<input required autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} /></label>
       <label>Пароль<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
