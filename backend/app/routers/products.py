@@ -1,4 +1,5 @@
 """Товары: просмотр для всех, поиск для менеджера, изменение для администратора."""
+import struct
 import uuid
 from typing import Literal
 
@@ -36,7 +37,23 @@ SORTING = {
 }
 
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
+MAX_WIDTH, MAX_HEIGHT = 300, 200
 IMAGE_SIGNATURES = {b"\xff\xd8\xff": ".jpg", b"\x89PNG\r\n\x1a\n": ".png"}
+
+
+def _image_size(content: bytes) -> tuple[int, int]:
+    """Читает ширину и высоту из заголовка PNG или JPG, если не удалось, возвращает нули."""
+    if content.startswith(b"\x89PNG"):
+        return struct.unpack(">II", content[16:24]) if len(content) >= 24 else (0, 0)
+    pos = 2
+    while pos + 9 <= len(content) and content[pos] == 0xFF:
+        marker = content[pos + 1]
+        # размеры записаны в блоке SOF, коды C4, C8 и CC к нему не относятся
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack(">HH", content[pos + 5:pos + 9])
+            return width, height
+        pos += 2 + int.from_bytes(content[pos + 2:pos + 4], "big")
+    return 0, 0
 
 
 def _like(word: str) -> str:
@@ -141,7 +158,7 @@ def delete_product(product_id: int):
             cur.execute("DELETE FROM products OUTPUT DELETED.image WHERE id = %s", (product_id,))
             row = cur.fetchone()
     except pymssql.IntegrityError:
-        raise HTTPException(409, "Нельзя удалить товар: он есть в заказах.")
+        raise HTTPException(409, "Нельзя удалить товар: он есть в заказах. Сначала уберите его из заказов.")
     if row is None:
         raise HTTPException(404, "Товар не найден.")
     _remove_image(row["image"])
@@ -156,6 +173,11 @@ def upload_image(product_id: int, file: UploadFile = File(...)):
     ext = next((e for sig, e in IMAGE_SIGNATURES.items() if content.startswith(sig)), None)
     if ext is None:
         raise HTTPException(415, "Загрузите изображение в формате JPG или PNG.")
+    width, height = _image_size(content)
+    if not width or not height:
+        raise HTTPException(415, "Изображение повреждено. Выберите другой файл JPG или PNG.")
+    if width > MAX_WIDTH or height > MAX_HEIGHT:
+        raise HTTPException(413, f"Фото должно быть не больше {MAX_WIDTH}×{MAX_HEIGHT} пикселей.")
 
     with db_cursor() as cur:
         cur.execute("SELECT image FROM products WHERE id = %s", (product_id,))

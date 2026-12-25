@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { money } from '../format'
+import { photoUrl } from '../image'
 import Layout from '../components/Layout'
+import Card from '../components/Card'
 import ProductForm from '../components/ProductForm'
-import { Confirm } from '../components/Dialog'
+import { Message } from '../components/Dialog'
 
-// Выделение строки: сначала проверяется остаток, затем скидка больше 15 %
-const rowClass = (p) => (p.amount === 0 ? 'absent' : p.discount > 15 ? 'sale' : '')
+// Цвет карточки: сначала проверяется остаток, затем скидка больше 15 %
+const cardColor = (p) => (p.amount === 0 ? 'absent' : p.discount > 15 ? 'sale' : '')
 const NO_FILTERS = { search: '', category_id: '', supplier_id: '', sort: '' }
 
 export default function ProductsPage() {
@@ -17,15 +19,13 @@ export default function ProductsPage() {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [editing, setEditing] = useState(null)     // null | 'new' | товар
   const [removing, setRemoving] = useState(null)
-  const [error, setError] = useState('')
-  const [removeError, setRemoveError] = useState('')
+  const [message, setMessage] = useState(null)     // { type, text }
 
   const load = useCallback(async () => {
     try {
       setProducts(await api('/products', { params: isStaff ? filters : {} }))
-      setError('')
     } catch (err) {
-      setError(err.message)
+      setMessage({ type: 'error', text: err.message })
     }
   }, [filters, isStaff])
 
@@ -36,20 +36,21 @@ export default function ProductsPage() {
   }, [load, filters.search])
 
   useEffect(() => {
-    if (isStaff) api('/products/lookups').then(setLookups).catch((err) => setError(err.message))
+    if (isStaff) api('/products/lookups').then(setLookups).catch((err) => setMessage({ type: 'error', text: err.message }))
   }, [isStaff])
 
   const set = (key) => (e) => setFilters({ ...filters, [key]: e.target.value })
-  const saved = () => { setEditing(null); load() }
+  const saved = (text) => { setEditing(null); setMessage({ type: 'info', text }); load() }
 
   const remove = async () => {
     try {
       await api(`/products/${removing.id}`, { method: 'DELETE' })
-      setRemoving(null)
+      setMessage({ type: 'info', text: 'Товар удалён.' })
       load()
     } catch (err) {
-      setRemoveError(err.message)
+      setMessage({ type: 'error', text: err.message })
     }
+    setRemoving(null)
   }
 
   return (
@@ -78,55 +79,44 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {isAdmin && <p>Чтобы изменить или удалить товар, нажмите на него.</p>}
       {products?.length === 0 && <p>По этим условиям товаров нет. Измените поиск или фильтры.</p>}
 
-      {products?.length > 0 && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Артикул</th><th>Товар</th><th>Описание</th><th>Категория</th><th>Поставщик</th>
-                <th>Цена</th><th>Скидка</th><th>На складе</th><th>Фото</th>{isAdmin && <th>Действия</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => (
-                <tr key={p.id} className={rowClass(p)}>
-                  <td>{p.article}</td>
-                  <td>{p.name} {p.producer}</td>
-                  <td>{p.description}</td>
-                  <td>{p.category}</td>
-                  <td>{p.supplier}</td>
-                  <td className="nowrap">{money(p.final_price)}{p.discount > 0 && <><br /><s>{money(p.price)}</s></>}</td>
-                  <td>{p.discount > 0 ? `${p.discount} %` : 'нет'}</td>
-                  <td>{p.amount > 0 ? `${p.amount} ${p.unit}` : 'нет'}</td>
-                  <td><img src={p.image ? `/api/images/${p.image}` : '/no-photo.svg'} alt={p.image ? p.name : 'Нет фото'} /></td>
-                  {isAdmin && (
-                    <td className="nowrap">
-                      <button type="button" onClick={() => setEditing(p)}>Изменить</button>
-                      <button type="button" onClick={() => { setRemoveError(''); setRemoving(p) }}>Удалить</button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {products?.map((p) => (
+        <Card key={p.id} className={cardColor(p)} onOpen={isAdmin && lookups ? () => setEditing(p) : undefined}>
+          <div className="photo"><img src={photoUrl(p.image)} alt={p.image ? p.name : 'Нет фото'} /></div>
+          <div>
+            <b>{p.category} | {p.name}</b>
+            <div>Описание товара: {p.description}</div>
+            <div>Производитель: {p.producer}</div>
+            <div>Поставщик: {p.supplier}</div>
+            <div>Цена: {p.discount > 0 && <><s>{money(p.price)}</s>{' '}</>}{money(p.final_price)}</div>
+            <div>Единица измерения: {p.unit}</div>
+            <div>Количество на складе: {p.amount}</div>
+          </div>
+          <div className="side">Действующая скидка<b>{p.discount > 0 ? `${p.discount} %` : 'нет'}</b></div>
+        </Card>
+      ))}
 
       {editing && (
-        <ProductForm product={editing === 'new' ? null : editing} lookups={lookups} onSaved={saved} onClose={() => setEditing(null)} />
+        <ProductForm
+          product={editing === 'new' ? null : editing}
+          lookups={lookups}
+          onSaved={saved}
+          onRemove={() => { setRemoving(editing); setEditing(null) }}
+          onClose={() => setEditing(null)}
+        />
       )}
       {removing && (
-        <Confirm
-          title="Удалить товар?"
-          text={`${removing.name} ${removing.producer}, артикул ${removing.article}. Отменить удаление нельзя.`}
-          error={removeError}
+        <Message
+          type="warning"
+          text={`Удалить товар «${removing.name} ${removing.producer}», артикул ${removing.article}? Отменить удаление нельзя.`}
+          confirmText="Удалить"
           onConfirm={remove}
           onClose={() => setRemoving(null)}
         />
       )}
+      {message && <Message {...message} onClose={() => setMessage(null)} />}
     </Layout>
   )
 }

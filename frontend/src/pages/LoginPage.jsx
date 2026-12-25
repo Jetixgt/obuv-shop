@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { Message } from '../components/Dialog'
 
 export default function LoginPage() {
   const { signIn, signOut } = useAuth()
@@ -10,6 +11,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => { document.title = 'Вход — ООО «Обувь»' }, [])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -35,9 +38,9 @@ export default function LoginPage() {
       <h1>Вход в систему</h1>
       <label>Логин<input required autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} /></label>
       <label>Пароль<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      {error && <p className="error" role="alert">{error}</p>}
       <button disabled={busy}>Войти</button>
       <button type="button" onClick={enterAsGuest}>Смотреть товары как гость</button>
+      {error && <Message type="error" text={error} onClose={() => setError('')} />}
     </form>
   )
 }

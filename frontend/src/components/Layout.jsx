@@ -1,9 +1,12 @@
+import { useEffect } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 
 export default function Layout({ title, actions, children }) {
   const { session, signOut, isStaff } = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => { document.title = `${title} — ООО «Обувь»` }, [title])
 
   const leave = () => {
     signOut()

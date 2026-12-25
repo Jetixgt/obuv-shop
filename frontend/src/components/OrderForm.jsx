@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
-import Dialog from './Dialog'
+import { money } from '../format'
+import Dialog, { Message } from './Dialog'
 
 const isoDate = (shift = 0) => {
   const d = new Date()
@@ -8,7 +9,7 @@ const isoDate = (shift = 0) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export default function OrderForm({ order, lookups, onSaved, onClose }) {
+export default function OrderForm({ order, lookups, onSaved, onRemove, onClose }) {
   const [form, setForm] = useState({
     order_date: order?.order_date ?? isoDate(),
     delivery_date: order?.delivery_date ?? isoDate(2),
@@ -49,7 +50,7 @@ export default function OrderForm({ order, lookups, onSaved, onClose }) {
     try {
       if (order) await api(`/orders/${order.order_number}`, { method: 'PUT', body })
       else await api('/orders', { method: 'POST', body })
-      onSaved()
+      onSaved(order ? 'Изменения сохранены.' : 'Заказ добавлен.')
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -64,6 +65,8 @@ export default function OrderForm({ order, lookups, onSaved, onClose }) {
         {select('client_id', 'Клиент', lookups.clients)}
         {select('status_id', 'Статус', lookups.statuses)}
         {select('dp_id', 'Пункт выдачи', lookups.points, 'wide')}
+        {order && <label>Код получения<input readOnly value={order.code} /></label>}
+        {order && <label>Сумма<input readOnly value={money(order.total)} /></label>}
         <fieldset className="wide">
           <legend>Состав заказа</legend>
           {items.map((item, index) => (
@@ -78,12 +81,13 @@ export default function OrderForm({ order, lookups, onSaved, onClose }) {
           ))}
           <button type="button" onClick={() => setItems([...items, { product_id: '', amount: 1 }])}>Добавить строку</button>
         </fieldset>
-        {error && <p className="error wide" role="alert">{error}</p>}
         <div className="buttons wide">
           <button type="button" onClick={onClose}>Отмена</button>
           <button disabled={busy}>Сохранить</button>
+          {order && <button type="button" className="remove" onClick={onRemove}>Удалить</button>}
         </div>
       </form>
+      {error && <Message type="error" text={error} onClose={() => setError('')} />}
     </Dialog>
   )
 }

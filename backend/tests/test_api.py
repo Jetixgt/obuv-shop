@@ -5,6 +5,7 @@
 Созданные тестами товары и заказы удаляются.
 """
 import json
+import struct
 import sys
 import unittest
 import urllib.error
@@ -50,6 +51,19 @@ def sign_in(role_id):
 
 def query(**params):
     return "/products?" + urllib.parse.urlencode(params)
+
+
+def upload(content):
+    head = b'--b\r\nContent-Disposition: form-data; name="file"; filename="a.jpg"\r\n\r\n'
+    return dict(raw=head + content + b"\r\n--b--\r\n", content_type="multipart/form-data; boundary=b")
+
+
+def png(width, height):
+    return b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", width, height)
+
+
+def jpg(width, height):
+    return b"\xff\xd8\xff\xe0\0\x04\0\0\xff\xc0\0\x11\x08" + struct.pack(">HH", height, width) + b"\0" * 12
 
 
 class ApiTest(unittest.TestCase):
@@ -125,9 +139,16 @@ class ApiTest(unittest.TestCase):
             self.assertEqual(call("PUT", path, self.admin, {**self.product, "price": "1500.50"})[0], 200)
             _, found = call("GET", query(search="TEST-001"), self.admin)
             self.assertEqual((found[0]["price"], found[0]["final_price"]), (1500.5, 1350.45))
+            files = []
+            for content in (png(300, 200), jpg(300, 200)):  # второе фото заменяет первое
+                status, data = call("POST", path + "/image", self.admin, **upload(content))
+                self.assertEqual(status, 200, data)
+                files.append(config.UPLOAD_DIR / data["image"])
+            self.assertEqual([f.exists() for f in files], [False, True])
             self.fails(400, "справочника", "PUT", path, self.admin, {**self.product, "supplier_id": 999})
         finally:
             self.assertEqual(call("DELETE", path, self.admin)[0], 204)
+        self.assertFalse(files[1].exists())
         self.fails(404, "Товар не найден", "DELETE", path, self.admin)
 
     def test_09_product_in_order_is_protected(self):
@@ -139,12 +160,13 @@ class ApiTest(unittest.TestCase):
         self.fails(422, "Наименование", "POST", "/products", self.admin, {**self.product, "name": "  "})
 
     def test_11_image_checks(self):
-        def upload(content):
-            head = b'--b\r\nContent-Disposition: form-data; name="file"; filename="a.jpg"\r\n\r\n'
-            return dict(raw=head + content + b"\r\n--b--\r\n", content_type="multipart/form-data; boundary=b")
         self.fails(415, "JPG или PNG", "POST", "/products/1/image", self.admin, **upload(b"MZ not an image"))
         self.fails(413, "3 МБ", "POST", "/products/1/image", self.admin,
                    **upload(b"\xff\xd8\xff" + b"0" * (3 * 1024 * 1024)))
+        for content in (png(301, 200), png(300, 201), jpg(301, 200), jpg(300, 201)):
+            self.fails(413, "300×200", "POST", "/products/1/image", self.admin, **upload(content))
+        for content in (png(0, 0), b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff\xe0"):
+            self.fails(415, "повреждено", "POST", "/products/1/image", self.admin, **upload(content))
 
     # ---------- заказы ----------
     def test_12_order_life_cycle(self):

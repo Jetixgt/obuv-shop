@@ -4,6 +4,7 @@
   --accent: #00fa9a;   /* кнопки */
   --sale: #2e8b57;     /* скидка больше 15 % */
   --absent: #add8e6;   /* нет на складе */
+  --old-price: #e00000;
 }
 
 * { box-sizing: border-box; }
@@ -26,25 +27,37 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 .page-head { display: flex; align-items: center; gap: 20px; margin-bottom: 15px; }
 
 .filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
-th { background: var(--extra); }
-tr.sale { background: var(--sale); }
-tr.absent { background: var(--absent); }
-td img { display: block; width: 60px; }
-td button { padding: 2px 8px; margin: 0 4px 0 0; }
-.nowrap { white-space: nowrap; }
+.card { display: grid; grid-template-columns: 200px 1fr 150px; gap: 10px; padding: 10px; margin-bottom: 12px; border: 2px solid #555; }
+.card.order { grid-template-columns: 1fr 150px; }
+.card.sale { background: var(--sale); }
+.card.absent { background: var(--absent); }
+.card > div { border: 1px solid #555; padding: 6px 12px; }
+.card > .side { display: grid; place-content: center; gap: 5px; text-align: center; }
+.card[role=button] { cursor: pointer; }
+.card[role=button]:hover, .card[role=button]:focus-visible { outline: 3px solid var(--accent); }
+.photo { display: grid; place-items: center; }
+.photo img { max-width: 100%; max-height: 150px; }
+img[src="/no-photo.svg"] { width: 120px; }
+s { color: var(--old-price); background: #fff; padding: 0 4px; }
 
 dialog { width: min(640px, 94vw); border: 1px solid #999; padding: 20px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 15px; }
 .wide { grid-column: 1 / -1; }
+.photo-row { display: grid; grid-template-columns: 180px 1fr; gap: 15px; align-items: center; }
+input[readonly] { background: #eee; }
 .item-row { display: grid; grid-template-columns: 1fr 90px auto; gap: 10px; margin-bottom: 10px; }
 .buttons { display: flex; gap: 10px; margin-top: 10px; }
+.remove { margin-left: auto; }
+
+.message { display: flex; align-items: center; gap: 15px; }
+.message p { margin: 0; }
+.icon { flex: none; width: 40px; height: 40px; border-radius: 50%; color: #fff; font: bold 26px/40px Arial, sans-serif; text-align: center; }
+.icon.error { background: #c00000; }
+.icon.warning { background: #b45f00; }
+.icon.info { background: #1f5fbf; }
 
 .login { display: grid; gap: 12px; width: min(320px, 90vw); margin: 60px auto; }
-.error { color: #b00020; margin: 0 0 10px; }
 
 @media (max-width: 760px) {
-  .filters, .grid { grid-template-columns: 1fr; }
+  .filters, .grid, .card, .card.order, .photo-row { grid-template-columns: 1fr; }
 }
