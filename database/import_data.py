@@ -8,12 +8,14 @@ import re
 import sys
 import zipfile
 from datetime import date, timedelta
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import bcrypt
 
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+PHOTOS = Path(__file__).resolve().parent.parent / "backend" / "uploads"
 
 
 def read_book(path: str) -> dict[str, list[dict]]:
@@ -65,6 +67,12 @@ def day(value: str) -> str:
     return f"'{parsed:%Y%m%d}'"
 
 
+def photo(article: str) -> str:
+    """Имя файла с фото товара или пустая строка, если фото нет."""
+    name = f"{article}.jpg"
+    return name if (PHOTOS / name).is_file() else ""
+
+
 def insert(table: str, columns: list[str], rows: list[list[str]], identity: bool) -> None:
     if identity:
         print(f"SET IDENTITY_INSERT {table} ON;")
@@ -90,12 +98,13 @@ def main(path: str) -> None:
          text(r["login"].lower()), text(bcrypt.hashpw(r["pass"].encode(), bcrypt.gensalt()).decode())]
         for r in book["users"]], True)
 
-    # фотографий в исходных данных нет, поэтому image остаётся пустым до загрузки через приложение
+    # фото в исходных данных нет, берётся файл <артикул>.jpg из backend/uploads, если он там есть
     insert("products", ["id", "article", "name", "unit_id", "price", "supplier_id", "producer_id",
-                        "category_id", "discount", "amount", "description"], [
+                        "category_id", "discount", "amount", "description", "image"], [
         [number(r["id"]), text(r["article"]), text(r["name"]), number(r["unit_id"]), number(r["price"]),
          number(r["supplier_id"]), number(r["producer_id"]), number(r["category_id"]),
-         number(r["discount"]), number(r["amount"]), text(r["description"])]
+         number(r["discount"]), number(r["amount"]), text(r["description"]),
+         text(photo(r["article"]))]
         for r in book["products"]], True)
 
     insert("orders", ["order_number", "order_date", "delivery_date", "dp_id", "client_id", "code", "status_id"], [

@@ -41,7 +41,7 @@ export function Message({ type, text, confirmText, onConfirm, onClose }) {
       </div>
       <div className="buttons">
         <button type="button" onClick={onClose}>{onConfirm ? 'Отмена' : 'Понятно'}</button>
-        {onConfirm && <button type="button" onClick={onConfirm}>{confirmText}</button>}
+        {onConfirm && <button type="button" className="danger" onClick={onConfirm}>{confirmText}</button>}
       </div>
     </Dialog>
   )

@@ -89,7 +89,7 @@ export default function ProductForm({ product, lookups, onSaved, onRemove, onClo
         <div className="buttons wide">
           <button type="button" onClick={onClose}>Отмена</button>
           <button disabled={busy}>Сохранить</button>
-          {product && <button type="button" className="remove" onClick={onRemove}>Удалить</button>}
+          {product && <button type="button" className="danger remove" onClick={onRemove}>Удалить</button>}
         </div>
       </form>
       {error && <Message type="error" text={error} onClose={() => setError('')} />}

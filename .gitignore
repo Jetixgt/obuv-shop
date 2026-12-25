@@ -8,3 +8,5 @@ node_modules/
 dist/
 backend/uploads/*
 !backend/uploads/.gitkeep
+# фото из набора названы по артикулу товара
+!backend/uploads/??????.jpg

@@ -51,6 +51,17 @@ cd frontend  и   npm run dev
 
 При запущенном бэкенде: `cd backend`, затем `.venv\Scripts\python -m unittest tests.test_api -v`
 
+## Фото товаров
+
+Четыре фото лежат в `backend/uploads` и названы по артикулу товара, `import_data.py` подставляет их сам. Все уменьшены до 300×200.
+
+| Файл | Автор и источник | Лицензия |
+| --- | --- | --- |
+| `H341F7.jpg` | [rawpixel](https://www.rawpixel.com/image/3284270/free-photo-image-shoe-man-apparel-beauty) | CC0 |
+| `K671N4.jpg` | Mizael Contreras, [Викисклад](https://commons.wikimedia.org/wiki/File:Converse_Jack_Purcell_sneakers_on_white_canvas.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ru) |
+| `B789R3.jpg` | Kristin Hardwick, [StockSnap](https://stocksnap.io/photo/sneakers-shoes-U20YIXFQBC) | CC0 |
+| `C234T6.jpg` | Oliver1983, [Викисклад](https://commons.wikimedia.org/wiki/File:Herrenschuh091.jpg) | общественное достояние |
+
 ## Защита данных
 
 - пароли хранятся в виде хешей bcrypt;
